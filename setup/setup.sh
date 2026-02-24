@@ -37,21 +37,21 @@ fi
 
 
 # Check if Google Chrome is installed
-if ! command -v "C:\Program Files\Google\Chrome\Application\chrome.exe" &> /dev/null; then
-    # Install Google Chrome
-    while ! command -v "C:\Program Files\Google\Chrome\Application\chrome.exe" &> /dev/null;
-    do
-        echo "Google Chrome is not installed or not installed in the default location."
-        echo "Please install Google Chrome to continue..."
-        echo "Hold Ctrl and click on the link below or search 'google chrome download' in your browser."
-        echo "https://www.google.com/chrome/"
-        echo "Please follow the Google Chrome installation wizard."
-        echo "After the installation is complete, press Enter to continue, if that does not work then close and reopen setup file.."
-        read -p ""
-    done
-else
-    echo "Google Chrome is already installed."
-fi
+# if ! command -v "C:\Program Files\Google\Chrome\Application\chrome.exe" &> /dev/null; then
+#     # Install Google Chrome
+#     while ! command -v "C:\Program Files\Google\Chrome\Application\chrome.exe" &> /dev/null;
+#     do
+#         echo "Google Chrome is not installed or not installed in the default location."
+#         echo "Please install Google Chrome to continue..."
+#         echo "Hold Ctrl and click on the link below or search 'google chrome download' in your browser."
+#         echo "https://www.google.com/chrome/"
+#         echo "Please follow the Google Chrome installation wizard."
+#         echo "After the installation is complete, press Enter to continue, if that does not work then close and reopen setup file.."
+#         read -p ""
+#     done
+# else
+#     echo "Google Chrome is already installed."
+# fi
 
 
 
