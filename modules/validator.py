@@ -112,7 +112,7 @@ def validate_search() -> None | ValueError | TypeError:
     __validation_file_path = "config/search.py"
 
     check_list(search_terms, "search_terms", min_length=1)
-    check_string(search_location, "search_location")
+    check_string(search_location, "search_location", min_length=1)
     check_int(switch_number, "switch_number", 1)
     check_boolean(randomize_search_order, "randomize_search_order")
 
@@ -123,8 +123,8 @@ def validate_search() -> None | ValueError | TypeError:
     check_boolean(easy_apply_only, "easy_apply_only")
 
     check_list(experience_level, "experience_level", ["Internship", "Entry level", "Associate", "Mid-Senior level", "Director", "Executive"])
-    check_list(job_type, "job_type", ["Full-time", "Part-time", "Contract", "Temporary", "Volunteer", "Internship", "Other"])
-    check_list(on_site, "on_site", ["On-site", "Remote", "Hybrid"])
+    check_list(job_type, "job_type", ["Full-time", "Part-time", "Contract", "Temporary", "Volunteer", "Internship", "Other"], min_length=1)
+    check_list(on_site, "on_site", ["On-site", "Remote", "Hybrid"], min_length=1)
 
     check_list(companies, "companies")
     check_list(location, "location")

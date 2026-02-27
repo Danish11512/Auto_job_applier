@@ -82,6 +82,11 @@ dailyEasyApplyLimitReached = False
 
 re_experience = re.compile(r'[(]?\s*(\d+)\s*[)]?\s*[-to]*\s*\d*[+]*\s*year[s]?', re.IGNORECASE)
 
+# LinkedIn rate-limit: text shown in job description when daily Easy Apply limit is reached
+RATE_LIMIT_DESCRIPTION_TEXT = (
+    "We limit daily submissions to maintain quality and prevent bots, helping each application get the right attention. Save this job and apply tomorrow."
+)
+
 desired_salary_lakhs = str(round(desired_salary / 100000, 2))
 desired_salary_monthly = str(round(desired_salary/12, 2))
 desired_salary = str(desired_salary)
@@ -868,7 +873,7 @@ def apply_to_jobs(search_terms: list[str]) -> None:
     applied_jobs = get_applied_job_ids()
     rejected_jobs = set()
     blacklisted_companies = set()
-    global current_city, failed_count, skip_count, easy_applied_count, external_jobs_count, tabs_count, pause_before_submit, pause_at_failed_question, useNewResume
+    global current_city, failed_count, skip_count, easy_applied_count, external_jobs_count, tabs_count, pause_before_submit, pause_at_failed_question, useNewResume, dailyEasyApplyLimitReached
     current_city = current_city.strip()
 
     if randomize_search_order:  shuffle(search_terms)
@@ -982,7 +987,12 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                         skip_count += 1
                         continue
 
-                    
+                    # Rate limit: job description contains LinkedIn daily limit message
+                    if description != "Unknown" and RATE_LIMIT_DESCRIPTION_TEXT in description:
+                        dailyEasyApplyLimitReached = True
+                        print_lg("\n###############  Rate limited: daily submission limit message found in job description. Exiting.  ###############\n")
+                        return
+
                     if use_AI and description != "Unknown":
                         ##> ------ Yang Li : MARKYangL - Feature ------
                         try:
@@ -1001,8 +1011,17 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                         ##<
 
                     uploaded = False
-                    # Case 1: Easy Apply Button
-                    if try_xp(driver, ".//button[contains(@class,'jobs-apply-button') and contains(@class, 'artdeco-button--3') and contains(@aria-label, 'Easy')]"):
+                    # Case 1: Easy Apply Button (check for disabled = rate limited)
+                    easy_apply_btn = try_xp(driver, ".//button[contains(@class,'jobs-apply-button') and contains(@class, 'artdeco-button--3') and contains(@aria-label, 'Easy')]", click=False)
+                    if easy_apply_btn:
+                        btn_class = easy_apply_btn.get_attribute("class") or ""
+                        is_disabled = easy_apply_btn.get_attribute("disabled") is not None or "artdeco-button--disabled" in btn_class
+                        if is_disabled:
+                            dailyEasyApplyLimitReached = True
+                            print_lg("\n###############  Rate limited: Easy Apply button is disabled. Exiting.  ###############\n")
+                            return
+                        easy_apply_btn.click()
+                    if easy_apply_btn:
                         try: 
                             try:
                                 errored = ""
@@ -1134,7 +1153,6 @@ chatGPT_tab = False
 linkedIn_tab = False
 
 def main() -> None:
-    pyautogui.alert("Please consider sponsoring this project at:\n\nhttps://github.com/sponsors/GodsScion\n\n", "Support the project", "Okay")
     total_runs = 1
     try:
         global linkedIn_tab, tabs_count, useNewResume, aiClient
